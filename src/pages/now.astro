@@ -4,10 +4,10 @@ import Gallery from "../components/Gallery.astro";
 import { now } from "../data/sections";
 ---
 
-<Base title="Now" description="What Victory Battle Alive is working on now.">
+<Base title="Now" description="Victory Battle Alive's latest events with Hideas in British Columbia.">
   <section class="page-intro">
     <h1>Now</h1>
-    <p>What's happening at the moment.</p>
+    <p>My latest events.</p>
   </section>
 
   {now.map((section) => <Gallery section={section} />)}

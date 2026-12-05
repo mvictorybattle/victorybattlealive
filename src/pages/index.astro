@@ -1,20 +1,21 @@
 ---
 import Base from "../layouts/Base.astro";
 import Gallery from "../components/Gallery.astro";
-import { home } from "../data/sections";
+import { home, tagline, intro } from "../data/sections";
 import { url } from "../lib/url";
 ---
 
-<Base>
+<Base description={tagline}>
   <section class="hero">
     <h1>Victory Battle Alive</h1>
-    <p>Events, music and moments worth remembering.</p>
+    <p class="tagline">{tagline}</p>
+    <p>{intro}</p>
   </section>
 
   {home.map((section) => <Gallery section={section} />)}
 
   <div class="next-links">
-    <a href={url("/now")}>Now<span>What's happening at the moment</span></a>
-    <a href={url("/highlights")}>Highlights<span>Past events and projects</span></a>
+    <a href={url("/now")}>Now<span>Hideas, my latest events</span></a>
+    <a href={url("/highlights")}>Highlights<span>Past events, programmes and broadcasts</span></a>
   </div>
 </Base>

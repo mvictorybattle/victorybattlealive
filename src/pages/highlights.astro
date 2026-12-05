@@ -1,15 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
 import Gallery from "../components/Gallery.astro";
-import { highlights } from "../data/sections";
+import { highlights, shortNames } from "../data/sections";
 ---
 
-<Base title="Highlights" description="Highlights from past Victory Battle Alive events and projects.">
+<Base
+  title="Highlights"
+  description="Past events, team building, youth programmes, charity events and broadcasts by Victory Battle."
+>
   <section class="page-intro">
     <h1>Highlights</h1>
-    <p>Past events and projects.</p>
+    <p>Past events, programmes and broadcasts.</p>
     <ul class="jump" aria-label="Jump to a section">
-      {highlights.map((s) => <li><a href={`#${s.slug}`}>{s.title}</a></li>)}
+      {highlights.map((s) => <li><a href={`#${s.slug}`}>{shortNames[s.slug] ?? s.title}</a></li>)}
     </ul>
   </section>
 

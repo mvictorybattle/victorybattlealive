@@ -48,10 +48,26 @@ const photos = await Promise.all(
 
 <section class="gallery-section" id={section.slug} aria-labelledby={`${section.slug}-title`}>
   <header class="gallery-head">
-    <h2 id={`${section.slug}-title`}>{section.title}</h2>
+    <div>
+      {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
+      <h2 id={`${section.slug}-title`}>{section.title}</h2>
+    </div>
     {photos.length > 0 && <span class="count">{photos.length} photos</span>}
   </header>
-  {section.blurb && <p class="blurb">{section.blurb}</p>}
+  {
+    section.text && (
+      <div class="story">
+        {section.text.map((t) => <p>{t}</p>)}
+        {section.link && (
+          <p>
+            <a class="button" href={section.link.href}>
+              {section.link.label} →
+            </a>
+          </p>
+        )}
+      </div>
+    )
+  }
 
   {
     photos.length > 0 ? (
@@ -75,6 +91,17 @@ const photos = await Promise.all(
       </ul>
     ) : (
       <p class="empty">Photos coming soon.</p>
+    )
+  }
+
+  {
+    section.quote && (
+      <figure class="quote">
+        <blockquote>
+          {section.quote.text.map((t) => <p>{t}</p>)}
+        </blockquote>
+        <figcaption>{section.quote.by}</figcaption>
+      </figure>
     )
   }
 </section>
