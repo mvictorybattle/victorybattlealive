@@ -1,0 +1,115 @@
+---
+import "../styles/global.css";
+import { url } from "../lib/url";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = "Victory Battle Alive: events, highlights and what's happening now." } =
+  Astro.props;
+const fullTitle = title ? `${title} · Victory Battle Alive` : "Victory Battle Alive";
+const trim = (p: string) => p.replace(/\/$/, "") || "/";
+const path = trim(Astro.url.pathname);
+const home = url("/");
+const nav = [
+  { href: home, label: "Home" },
+  { href: url("/now"), label: "Now" },
+  { href: url("/highlights"), label: "Highlights" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <a class="brand" href={home}>Victory Battle Alive</a>
+      <nav aria-label="Main">
+        {
+          nav.map((item) => (
+            <a href={item.href} aria-current={path === trim(item.href) ? "page" : undefined}>
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <p>© {new Date().getFullYear()} Victory Battle Alive</p>
+    </footer>
+
+    <dialog class="lightbox" aria-label="Photo viewer">
+      <img alt="" />
+      <p class="lb-caption" aria-live="polite"></p>
+      <button class="lb-close" type="button" aria-label="Close">×</button>
+      <button class="lb-prev" type="button" aria-label="Previous photo">‹</button>
+      <button class="lb-next" type="button" aria-label="Next photo">›</button>
+    </dialog>
+
+    <script>
+      const dialog = document.querySelector<HTMLDialogElement>(".lightbox")!;
+      const img = dialog.querySelector("img")!;
+      const caption = dialog.querySelector<HTMLElement>(".lb-caption")!;
+      let links: HTMLAnchorElement[] = [];
+      let index = 0;
+
+      function show(i: number) {
+        index = (i + links.length) % links.length;
+        const link = links[index];
+        const alt = link.querySelector("img")?.alt ?? "";
+        img.src = link.dataset.full!;
+        img.alt = alt;
+        caption.textContent = alt;
+        // Warm the next photo so arrowing through feels instant.
+        const next = links[(index + 1) % links.length];
+        if (next) new Image().src = next.dataset.full!;
+      }
+
+      document.addEventListener("click", (e) => {
+        const link = (e.target as Element).closest<HTMLAnchorElement>("[data-gallery] a");
+        if (!link) return;
+        e.preventDefault();
+        links = [...link.closest("[data-gallery]")!.querySelectorAll<HTMLAnchorElement>("a")];
+        show(Number(link.dataset.index));
+        dialog.showModal();
+      });
+
+      dialog.querySelector(".lb-close")!.addEventListener("click", () => dialog.close());
+      dialog.querySelector(".lb-prev")!.addEventListener("click", () => show(index - 1));
+      dialog.querySelector(".lb-next")!.addEventListener("click", () => show(index + 1));
+      dialog.addEventListener("click", (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") show(index - 1);
+        if (e.key === "ArrowRight") show(index + 1);
+      });
+      dialog.addEventListener("close", () => img.removeAttribute("src"));
+
+      let startX = 0;
+      dialog.addEventListener("touchstart", (e) => (startX = e.touches[0].clientX), {
+        passive: true,
+      });
+      dialog.addEventListener("touchend", (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 50) show(index + (dx < 0 ? 1 : -1));
+      });
+    </script>
+  </body>
+</html>

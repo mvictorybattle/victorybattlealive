@@ -1,0 +1,14 @@
+---
+import Base from "../layouts/Base.astro";
+import Gallery from "../components/Gallery.astro";
+import { now } from "../data/sections";
+---
+
+<Base title="Now" description="What Victory Battle Alive is working on now.">
+  <section class="page-intro">
+    <h1>Now</h1>
+    <p>What's happening at the moment.</p>
+  </section>
+
+  {now.map((section) => <Gallery section={section} />)}
+</Base>
