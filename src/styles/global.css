@@ -145,11 +145,18 @@ h3 {
 }
 
 .brand {
-  font-family: var(--poster);
-  font-size: 22px;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  display: block;
   text-decoration: none;
+  transition: scale 0.25s var(--ease);
+}
+
+.brand:hover {
+  scale: 1.04;
+}
+
+.brand img {
+  width: auto;
+  height: clamp(40px, 5vw, 52px);
 }
 
 .site-header nav {

@@ -6,7 +6,8 @@
 //   banner.webp          the full-width hero banner
 //   logo.webp            (some sections) the logo shown on the right of the banner
 //   <gallery>/NN-name.webp   the photos of each gallery
-// and images/home/portrait.webp, the square photo beside the Home page intro.
+// and images/home/portrait.webp, the square photo beside the Home page intro,
+// and images/site/logo.webp, the logo in the menu.
 // Copies are turned the right way up, shrunk to at most 2400px and saved as WebP.
 // The site build then makes the small sizes each screen needs from these copies.
 
@@ -149,6 +150,23 @@ for (const [section, plan] of Object.entries(sections)) {
       .webp({ quality: 88 })
       .toFile(path.join(dest, "portrait.webp"));
     console.log("home: square portrait from " + file);
+  } catch (err) {
+    missing.push(`${file} (${err.message})`);
+  }
+}
+
+// The logo in the menu: empty transparent edges trimmed off.
+{
+  const file = "my-logos/VictoryBattleLogo.PNG";
+  const dest = path.join(out, "site");
+  await rm(dest, { recursive: true, force: true });
+  await mkdir(dest, { recursive: true });
+  try {
+    await sharp(path.join(source, file))
+      .trim()
+      .webp({ quality: 92, alphaQuality: 100 })
+      .toFile(path.join(dest, "logo.webp"));
+    console.log("site: menu logo from " + file);
   } catch (err) {
     missing.push(`${file} (${err.message})`);
   }

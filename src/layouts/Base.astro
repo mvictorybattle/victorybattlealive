@@ -2,6 +2,7 @@
 import "@fontsource/anton/latin-400.css";
 import "../styles/global.css";
 import { url } from "../lib/url";
+import { picture, responsive } from "../lib/images";
 
 interface Props {
   title?: string;
@@ -14,6 +15,7 @@ const fullTitle = title ? `${title} · Victory Battle Alive` : "Victory Battle A
 const trim = (p: string) => p.replace(/\/$/, "") || "/";
 const path = trim(Astro.url.pathname);
 const home = url("/");
+const logo = await responsive(picture("site", "logo")!, [120, 240, 360], 90);
 const nav = [
   { href: home, label: "Home" },
   { href: url("/now"), label: "Now" },
@@ -37,7 +39,17 @@ const nav = [
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="brand" href={home}>Victory Battle Alive</a>
+      <a class="brand" href={home}>
+        <img
+          src={logo.src}
+          srcset={logo.srcSet.attribute}
+          sizes="120px"
+          alt="Victory Battle Alive"
+          width={logo.attributes.width}
+          height={logo.attributes.height}
+          fetchpriority="high"
+        />
+      </a>
       <nav aria-label="Main">
         {
           nav.map((item) => (
