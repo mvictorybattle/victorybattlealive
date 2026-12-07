@@ -81,6 +81,22 @@ const nav = [
         if (next) new Image().src = next.dataset.full!;
       }
 
+      // Videos show a thumbnail until clicked, then swap in the YouTube player.
+      document.addEventListener("click", (e) => {
+        const video = (e.target as Element).closest<HTMLAnchorElement>("a[data-video]");
+        if (!video || video.querySelector("iframe")) return;
+        e.preventDefault();
+        const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1" });
+        if (video.dataset.start) params.set("start", video.dataset.start);
+        const frame = document.createElement("iframe");
+        frame.src = `https://www.youtube-nocookie.com/embed/${video.dataset.video}?${params}`;
+        frame.title = video.querySelector(".sr-only")?.textContent?.replace("Play video: ", "") ?? "Video";
+        frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        frame.allowFullscreen = true;
+        video.append(frame);
+        video.querySelector(".play")?.remove();
+      });
+
       document.addEventListener("click", (e) => {
         const link = (e.target as Element).closest<HTMLAnchorElement>("[data-gallery] a");
         if (!link) return;

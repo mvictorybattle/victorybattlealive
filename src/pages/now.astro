@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import Gallery from "../components/Gallery.astro";
+import Section from "../components/Section.astro";
 import { now } from "../data/sections";
 ---
 
@@ -10,5 +10,5 @@ import { now } from "../data/sections";
     <p>My latest events.</p>
   </section>
 
-  {now.map((section) => <Gallery section={section} />)}
+  {now.map((section) => <Section section={section} first />)}
 </Base>

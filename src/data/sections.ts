@@ -1,5 +1,7 @@
-// Each section's photos come from images/<slug>/ in this repository.
-// Add, remove or rename photos there and the gallery updates on the next build.
+// Each section's pictures come from images/<slug>/ in this repository:
+//   banner.webp is the hero banner, logo.webp (if there) sits on the right of it,
+//   and each gallery is a subfolder (images/<slug>/<gallery folder>/).
+// scripts/prepare-images.mjs makes these from the original photos.
 // The words below came from the old WordPress site (victorybattlealive.com/events/).
 // Edit them here to change what the site shows.
 
@@ -11,26 +13,56 @@ export type Section = {
   text?: string[];
   link?: { href: string; label: string };
   quote?: { text: string[]; by: string };
+  /** Galleries shown under the text, each from images/<slug>/<folder>/. A label shows above it. */
+  galleries?: { folder: string; label?: string }[];
+  /** YouTube videos: a large feature, then a grid of smaller ones. `start` is in seconds. */
+  videos?: { feature?: Video; grid?: Video[] };
 };
+
+export type Video = { id: string; title: string; start?: number };
 
 export const tagline = "Together Through Arts, Cultural & Wellness Events";
 
 export const intro =
   "Nothing beats the satisfaction of witnessing the final moments of a well-executed event. After all of the unseen tasks that went into creating a memorable event, I consider what laid the groundwork for the audience’s wonderful experience. It began with an audience that feels included in the moment rather than just witnessing it. Their involvement in the experience provides them with something to remember. It raises awareness of one’s greater potential and how to integrate their discovery with those around them.";
 
-export const home: Section[] = [{ slug: "token-of-gratitude", title: "Token of Gratitude" }];
-
-export const now: Section[] = [
-  {
-    slug: "hideas",
-    title: "Hideas",
-    eyebrow: "Latest events",
-    text: [
-      "After having so many great events in Toronto, Hideas has relocated to British Columbia and looks forward to delivering events to the good people of Kelowna, Vernon, Kamloops, Vancouver and Lake Country. Check out Hideas for my latest events.",
+const tokenOfGratitude: Section = {
+  slug: "token-of-gratitude",
+  title: "Token of Gratitude",
+  eyebrow: "Current",
+  text: [
+    "Take a moment to reflect with a hot cup of cacao in the palms of your hands. Feel its warmth as you breathe in deep. Be still. And as you breathe out, give yourself the freedom to release your grievances and make room for gratitude. Do it now. Do what brings you joy.",
+  ],
+  galleries: [
+    { folder: "gallery", label: "Gallery" },
+    { folder: "kit", label: "The kit" },
+    { folder: "cacao", label: "Cacao" },
+  ],
+  videos: {
+    feature: { id: "B5DajzwXDl0", title: "Opening Token of Gratitude" },
+    grid: [
+      { id: "SBZkXn8dROM", title: "Mom" },
+      { id: "qoYrdZ0IZ_w", title: "Auntie Jean" },
+      { id: "VnFceeMo6Ug", title: "Dad" },
+      { id: "EV9XQ2T5WGw", title: "Mohit" },
+      { id: "4wL30IgkZ4w", title: "Joy" },
     ],
-    link: { href: "https://hideas.ca", label: "Visit Hideas" },
   },
-];
+};
+
+const hideas: Section = {
+  slug: "hideas",
+  title: "Hideas",
+  eyebrow: "Latest events",
+  text: [
+    "After having so many great events in Toronto, Hideas has relocated to British Columbia and looks forward to delivering events to the good people of Kelowna, Vernon, Kamloops, Vancouver and Lake Country. Check out Hideas for my latest events.",
+  ],
+  link: { href: "https://hideas.ca", label: "Visit Hideas" },
+};
+
+export const home: Section[] = [tokenOfGratitude, { ...hideas, eyebrow: "Current" }];
+
+export const now: Section[] = [hideas];
 
 export const highlights: Section[] = [
   {
@@ -66,6 +98,7 @@ export const highlights: Section[] = [
       ],
       by: "Wil Mclean, Owner of Pursuit OCR",
     },
+    videos: { feature: { id: "YAlbrlWEmQg", title: "Camp Pursuit" } },
   },
   {
     slug: "boobyball",
@@ -74,6 +107,7 @@ export const highlights: Section[] = [
     text: [
       "The first ever broadcast of the 2018 Boobie Ball To Fight Breast Cancer went live without a hitch after a tumultuous afternoon of troubleshooting IP networks and problem solving audio / video channels. I co-hosted the entire hour-long broadcast with nearly a dozen guest speakers. As each guest speaker discussed their personal journeys, I managed the graphics and media files associated with each segment. Working under pressure seems to bring out the best in me.",
     ],
+    videos: { feature: { id: "4WlAimkoJCQ", title: "Boobie Ball live broadcast", start: 68 } },
   },
   {
     slug: "dance-on-cancer",
@@ -83,6 +117,7 @@ export const highlights: Section[] = [
       "Shortly after my dear friend Danielle passed from her long battle with breast cancer, I formed my first Relay For Life team in her honour. I created a campaign for our pledge drive called “Dance On Cancer’s Grave” using my passion for event planning and my social media skills. The idea was inspired by a series of dance videos performed by people who have been affected by or lost someone to cancer. Each video began with a brief cancer prevention tip, followed by a dance from one of our special guests.",
       "The pledge drive concluded with an event at Revival Nightclub featuring celebrity guests and performers. Our team was recognised as one of the top five pledge drive campaigns in the Greater Toronto Area. Not bad for our first time.",
     ],
+    videos: { feature: { id: "unmg1U-T7Gk", title: "Dance On Cancer’s Grave", start: 38 } },
   },
   {
     slug: "union-summer",

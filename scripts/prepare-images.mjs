@@ -1,10 +1,13 @@
 // Makes web-ready copies of the section photos for the site.
 //
-//   node scripts/prepare-images.mjs "<folder with one subfolder per section>"
+//   node scripts/prepare-images.mjs "<the Images folder>"
 //
-// Originals are never changed. Each copy is turned the right way up, shrunk to
-// at most 2400px on its longest side and saved as WebP in images/<section>/.
-// The site build then makes the small gallery sizes from these copies.
+// Originals are never changed. For each section below it writes, in images/<section>/:
+//   banner.webp          the full-width hero banner
+//   logo.webp            (some sections) the logo shown on the right of the banner
+//   <gallery>/NN-name.webp   the photos of each gallery
+// Copies are turned the right way up, shrunk to at most 2400px and saved as WebP.
+// The site build then makes the small sizes each screen needs from these copies.
 
 import { readdir, mkdir, rm, stat } from "node:fs/promises";
 import path from "node:path";
@@ -12,27 +15,68 @@ import sharp from "sharp";
 
 const source = process.argv[2];
 if (!source) {
-  console.error('Usage: node scripts/prepare-images.mjs "<source folder>"');
+  console.error('Usage: node scripts/prepare-images.mjs "<Images folder>"');
   process.exit(1);
 }
 
-// section on the site -> folders (inside the source) whose photos it uses
+// A gallery is either a folder (every photo in it) or a list of files.
+const range = (pattern, from, to) =>
+  Array.from({ length: to - from + 1 }, (_, i) => pattern.replace("#", String(from + i)));
+
 const sections = {
-  "token-of-gratitude": ["token-of-gratitude"],
-  hideas: ["hideas"],
-  artery: ["artery"],
-  "field-trip": ["field-trip", "field-trip/pursuit-events"],
-  "camp-pursuit": ["camp-pursuit"],
-  boobyball: ["boobie-ball"],
-  "dance-on-cancer": ["dance-on-cancer", "dance-on-cancer/dance-on-cancer/Relay For Life"],
-  "union-summer": ["union-summer"],
-  "soho-house": ["soho-house"],
-  "live-stream": ["live-stream"],
+  "token-of-gratitude": {
+    banner: "token-of-gratitude/ToGBanner/TokenOfGratitudeCoverImg.jpg",
+    galleries: {
+      gallery: { folder: "token-of-gratitude/Gallery" },
+      kit: { folder: "token-of-gratitude/kit" },
+      cacao: { folder: "token-of-gratitude/cacao" },
+    },
+  },
+  hideas: {
+    banner: "hideas/HideasBanner1.jpg",
+    galleries: { gallery: { folder: "hideas/hideas-gallery" } },
+  },
+  artery: {
+    banner: "artery/arteryBanner.jpg",
+    logo: "artery/arteryLogo.png",
+    galleries: { gallery: { files: range("artery/artery#.jpg", 2, 7) } },
+  },
+  boobyball: {
+    banner: "boobie-ball/BoobieBallBanner1.jpg",
+    galleries: { gallery: { files: range("boobie-ball/boobie#.jpg", 2, 7) } },
+  },
+  "camp-pursuit": {
+    banner: "camp-pursuit/SummerCampBanner.jpg",
+    galleries: { gallery: { files: range("camp-pursuit/SummerCamp#.JPG", 1, 7) } },
+  },
+  "dance-on-cancer": {
+    banner: "dance-on-cancer/dance-on-cancer/Banner/DanceCancerGrave1.jpg",
+    logo: "dance-on-cancer/dance-on-cancer/DOCG_logo/DOCGlogo.png",
+    galleries: { gallery: { folder: "dance-on-cancer/dance-on-cancer/Relay For Life" } },
+  },
+  "field-trip": {
+    banner: "field-trip/TopBannerEvents.jpg",
+    logo: "field-trip/PursuitLogo.png",
+    galleries: { gallery: { folder: "field-trip/pursuit-events" } },
+  },
+  "live-stream": {
+    banner: "live-stream/BroadcastBanner2.jpg",
+    galleries: { gallery: { files: range("live-stream/live#.jpg", 1, 6) } },
+  },
+  "soho-house": {
+    banner: "soho-house/soho-house-banner-logo.jpg",
+    galleries: { gallery: { files: ["soho-house/sohohouse-1.jpg", "soho-house/sohohouse-2.jpg"] } },
+  },
+  "union-summer": {
+    banner: "union-summer/UnionSummerBanner.jpg",
+    galleries: { gallery: { files: range("union-summer/Union-#.jpg", 1, 4) } },
+  },
 };
 
 const PHOTO = /\.(jpe?g|png|webp|tiff?|heic)$/i;
 const MAX = 2400;
 const out = path.resolve(import.meta.dirname, "..", "images");
+const byName = (a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 
 const slug = (name) =>
   name
@@ -43,44 +87,58 @@ const slug = (name) =>
 
 let totalIn = 0;
 let totalOut = 0;
+const missing = [];
 
-for (const [section, folders] of Object.entries(sections)) {
+async function convert(file, target, { quality = 82, lossless = false } = {}) {
+  const from = path.join(source, file);
+  try {
+    await sharp(from, { failOn: "none" })
+      .rotate()
+      .resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true })
+      .webp(lossless ? { lossless: true } : { quality })
+      .toFile(target);
+    totalIn += (await stat(from)).size;
+    totalOut += (await stat(target)).size;
+    return true;
+  } catch (err) {
+    missing.push(`${file} (${err.message})`);
+    return false;
+  }
+}
+
+for (const [section, plan] of Object.entries(sections)) {
   const dest = path.join(out, section);
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
 
-  const files = [];
-  for (const folder of folders) {
-    const dir = path.join(source, folder);
-    const names = (await readdir(dir).catch(() => []))
-      .filter((n) => PHOTO.test(n))
-      .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" }));
-    for (const n of names) files.push(path.join(dir, n));
-  }
+  await convert(plan.banner, path.join(dest, "banner.webp"), { quality: 80 });
+  if (plan.logo) await convert(plan.logo, path.join(dest, "logo.webp"), { lossless: true });
 
-  const used = new Set();
-  let i = 0;
-  for (const file of files) {
-    i++;
-    let name = `${String(i).padStart(2, "0")}-${slug(path.basename(file))}`;
-    while (used.has(name)) name += "-2";
-    used.add(name);
-    const target = path.join(dest, `${name}.webp`);
-    try {
-      await sharp(file, { failOn: "none" })
-        .rotate()
-        .resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true })
-        .webp({ quality: 82 })
-        .toFile(target);
-      totalIn += (await stat(file)).size;
-      totalOut += (await stat(target)).size;
-    } catch (err) {
-      console.warn(`  skipped ${file}: ${err.message}`);
-      used.delete(name);
+  const counts = [];
+  for (const [name, gallery] of Object.entries(plan.galleries)) {
+    const dir = path.join(dest, name);
+    await mkdir(dir, { recursive: true });
+    const files = gallery.files ?? [];
+    if (gallery.folder) {
+      const names = (await readdir(path.join(source, gallery.folder)).catch(() => []))
+        .filter((n) => PHOTO.test(n))
+        .sort(byName);
+      for (const n of names) files.push(path.join(gallery.folder, n));
     }
+    let i = 0;
+    for (const file of files) {
+      const name = `${String(i + 1).padStart(2, "0")}-${slug(path.basename(file))}.webp`;
+      if (await convert(file, path.join(dir, name))) i++;
+    }
+    counts.push(`${name} ${i}`);
   }
-  console.log(`${section}: ${used.size} photos`);
+  console.log(`${section}: banner${plan.logo ? " + logo" : ""}, ${counts.join(", ")}`);
 }
 
 const mb = (b) => (b / 1024 / 1024).toFixed(1);
 console.log(`\n${mb(totalIn)} MB of originals -> ${mb(totalOut)} MB of web copies`);
+if (missing.length) {
+  console.log("\nCould not use:");
+  for (const m of missing) console.log("  " + m);
+  process.exitCode = 1;
+}

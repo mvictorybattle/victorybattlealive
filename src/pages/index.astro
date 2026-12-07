@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import Gallery from "../components/Gallery.astro";
+import Section from "../components/Section.astro";
 import { home, tagline, intro } from "../data/sections";
 import { url } from "../lib/url";
 ---
@@ -12,7 +12,7 @@ import { url } from "../lib/url";
     <p>{intro}</p>
   </section>
 
-  {home.map((section) => <Gallery section={section} />)}
+  {home.map((section, i) => <Section section={section} first={i === 0} />)}
 
   <div class="next-links">
     <a href={url("/now")}>Now<span>Hideas, my latest events</span></a>

@@ -4,10 +4,10 @@ The Victory Battle Alive website: Home, Now and Highlights pages, each with phot
 
 ## Photos
 
-Each gallery shows the photos in `images/<section>/`. To update them from the original folders:
+Each section shows `images/<section>/banner.webp` as its hero banner, `logo.webp` (if there) on the right of it, and one gallery per subfolder. Which original files go where is listed at the top of `scripts/prepare-images.mjs`. To update them from the originals:
 
 ```bash
-node scripts/prepare-images.mjs "<folder with one subfolder per section>"
+node scripts/prepare-images.mjs "<the Images folder>"
 ```
 
 That makes web-ready copies (turned upright, at most 2400px, WebP). The build then makes the small gallery sizes. Section titles live in `src/data/sections.ts`.

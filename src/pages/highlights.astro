@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import Gallery from "../components/Gallery.astro";
+import Section from "../components/Section.astro";
 import { highlights, shortNames } from "../data/sections";
 ---
 
@@ -16,5 +16,5 @@ import { highlights, shortNames } from "../data/sections";
     </ul>
   </section>
 
-  {highlights.map((section) => <Gallery section={section} />)}
+  {highlights.map((section, i) => <Section section={section} first={i === 0} />)}
 </Base>
