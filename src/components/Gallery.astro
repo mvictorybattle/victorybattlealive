@@ -1,0 +1,74 @@
+---
+// A photo gallery: the first few photos show on the page; clicking one, or "See more photos",
+// opens the lightbox with every photo in the folder.
+import { getImage } from "astro:assets";
+import { photosIn, responsive } from "../lib/images";
+
+interface Props {
+  /** Folder under images/, e.g. "token-of-gratitude/kit". */
+  folder: string;
+  /** Used in each photo's description, e.g. "Token of Gratitude, the kit". */
+  name: string;
+  /** Optional heading above the gallery. */
+  label?: string;
+  /** Shape of the tiles: "4 / 3" (default) or "1" for square photos, so nothing is cut off. */
+  ratio?: string;
+}
+
+const { folder, name, label, ratio = "4 / 3" } = Astro.props;
+const SHOWN = 4;
+const id = folder.replace(/[^a-z0-9]+/gi, "-");
+
+const sources = photosIn(folder);
+const photos = await Promise.all(
+  sources.map(async (src, i) => {
+    // Only the first few get thumbnails; the rest are only seen in the lightbox.
+    const thumb = i < SHOWN ? await responsive(src, [320, 480, 640, 800], 80) : undefined;
+    const full = await getImage({ src, width: Math.min(src.width, 2000), format: "webp", quality: 84 });
+    return { thumb, full: full.src, alt: `${name}, photo ${i + 1} of ${sources.length}` };
+  }),
+);
+---
+
+<div class="gallery-block">
+  {label && <h3 class="gallery-label">{label}</h3>}
+  {
+    photos.length > 0 ? (
+      <>
+        <ul class="grid" id={id} data-gallery style={`--tile: ${ratio}`}>
+          {photos.map((p, i) =>
+            p.thumb ? (
+              <li class="reveal" style={`--i: ${i}`}>
+                <a href={p.full} data-full={p.full} data-alt={p.alt} aria-label={`Open ${p.alt}`}>
+                  <img
+                    src={p.thumb.src}
+                    srcset={p.thumb.srcSet.attribute}
+                    sizes="(min-width: 1200px) 290px, (min-width: 640px) 25vw, 50vw"
+                    alt={p.alt}
+                    loading="lazy"
+                    decoding="async"
+                    width={p.thumb.attributes.width}
+                    height={p.thumb.attributes.height}
+                  />
+                </a>
+              </li>
+            ) : (
+              <li hidden>
+                <a href={p.full} data-full={p.full} data-alt={p.alt} tabindex="-1">
+                  {p.alt}
+                </a>
+              </li>
+            ),
+          )}
+        </ul>
+        {photos.length > SHOWN && (
+          <button class="more" type="button" data-more={id} data-start={SHOWN}>
+            See more photos <span>+{photos.length - SHOWN}</span>
+          </button>
+        )}
+      </>
+    ) : (
+      <p class="empty">Photos coming soon.</p>
+    )
+  }
+</div>

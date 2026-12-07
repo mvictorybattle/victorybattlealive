@@ -161,7 +161,29 @@ h3 {
 
 .site-header nav {
   display: flex;
-  gap: 22px;
+  gap: 18px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.site-header nav a {
+  white-space: nowrap;
+  padding-bottom: 6px;
+}
+
+/* Phones: the menu stays on one line under the logo. */
+@media (max-width: 520px) {
+  .site-header nav {
+    gap: 14px;
+  }
+  .site-header nav a {
+    font-size: 12px;
+    letter-spacing: 0.08em;
+  }
+  .nav-lead {
+    display: none;
+  }
 }
 
 .site-header nav a {
@@ -564,7 +586,7 @@ main {
   overflow: hidden;
   border-radius: 10px;
   background: var(--surface);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: var(--tile, 4 / 3);
   transition:
     translate 0.35s var(--ease),
     box-shadow 0.35s var(--ease);
@@ -904,4 +926,260 @@ main {
     opacity 0.7s var(--ease) calc(var(--i, 0) * 70ms),
     translate 0.45s var(--ease),
     box-shadow 0.35s var(--ease);
+}
+
+
+/* Token of Gratitude banner (Home and Now): the whole card is the link. */
+
+.tog-banner {
+  display: grid;
+  gap: clamp(20px, 4vw, 48px);
+  align-items: center;
+  padding: clamp(14px, 2vw, 22px);
+  border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(135deg, var(--surface) 0%, #1a1310 100%);
+  box-shadow: inset 0 0 0 1px var(--line);
+  text-decoration: none;
+}
+
+.js .tog-banner.reveal {
+  transition:
+    opacity 0.7s var(--ease),
+    translate 0.45s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.tog-banner:hover {
+  translate: 0 -6px;
+  box-shadow: inset 0 0 0 1.5px var(--accent), 0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+.tog-banner-media {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+
+.tog-banner-media img {
+  width: 100%;
+  transition: scale 0.6s var(--ease);
+}
+
+.tog-banner:hover .tog-banner-media img {
+  scale: 1.03;
+}
+
+.tog-banner-copy {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 0 clamp(4px, 2vw, 24px) clamp(8px, 2vw, 16px);
+}
+
+.tog-banner-copy h2 {
+  font-size: clamp(40px, 5.4vw, 72px);
+  line-height: 0.95;
+}
+
+.tog-banner-line {
+  max-width: 30em;
+  color: #d9d4cd;
+  font-size: 18px;
+}
+
+.tog-banner .button {
+  margin-top: 6px;
+}
+
+@media (min-width: 900px) {
+  .tog-banner {
+    grid-template-columns: 1.1fr 1fr;
+  }
+}
+
+/* Token of Gratitude page */
+
+.tog-hero {
+  display: grid;
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(40px, 8vw, 104px) 0 0;
+}
+
+.tog-hero h1 {
+  font-size: clamp(60px, 10vw, 148px);
+  line-height: 0.86;
+}
+
+.tog-lede {
+  max-width: 26em;
+  margin: 24px 0 0;
+  font-size: clamp(19px, 2vw, 23px);
+  line-height: 1.45;
+  color: #d9d4cd;
+}
+
+.tog-hero-media img {
+  width: 100%;
+  border-radius: var(--radius);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.9);
+}
+
+@media (min-width: 900px) {
+  .tog-hero {
+    grid-template-columns: 1fr 1.05fr;
+  }
+}
+
+.tog-section {
+  padding-top: clamp(64px, 10vw, 128px);
+  scroll-margin-top: 40px;
+}
+
+.tog-title {
+  max-width: 14em;
+  margin-bottom: clamp(22px, 3vw, 36px);
+  font-size: clamp(40px, 6vw, 84px);
+  line-height: 0.95;
+}
+
+.tog-prose {
+  max-width: 42em;
+  font-size: 18px;
+  color: #d9d4cd;
+}
+
+.tog-prose p {
+  margin: 0 0 16px;
+}
+
+.tog-prose p:first-child::first-line {
+  color: var(--text);
+}
+
+.tog-pull {
+  max-width: 34em;
+  margin: clamp(28px, 4vw, 44px) 0 0;
+  padding-left: 22px;
+  border-left: 4px solid var(--accent);
+  font-size: clamp(19px, 2vw, 23px);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.tog-note,
+.tog-intro {
+  max-width: 40em;
+  margin: 28px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.tog-intro {
+  margin: 0 0 24px;
+  font-weight: 400;
+  color: #d9d4cd;
+}
+
+/* The five steps of the evening: a numbered timeline. */
+.steps {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: clamp(64px, 9vw, 110px) 1fr;
+  gap: clamp(12px, 2vw, 28px);
+  padding: clamp(18px, 2.4vw, 28px) 0;
+  border-top: 1px solid var(--line);
+}
+
+.step:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.step-number {
+  font-family: var(--poster);
+  font-size: clamp(44px, 6vw, 80px);
+  line-height: 0.9;
+  color: var(--accent);
+}
+
+.step h3 {
+  font-size: clamp(24px, 2.6vw, 34px);
+  line-height: 1;
+}
+
+.step p {
+  max-width: 44em;
+  margin: 10px 0 0;
+  color: #d9d4cd;
+}
+
+.wine-panel {
+  padding: clamp(28px, 5vw, 64px);
+  border-radius: calc(var(--radius) + 6px);
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(255 90 31 / 0.16), transparent 55%),
+    var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.wine-panel .tog-prose {
+  font-size: clamp(18px, 1.8vw, 21px);
+  line-height: 1.6;
+}
+
+/* Public or private night: two cards side by side. */
+.options {
+  display: grid;
+  gap: 14px;
+}
+
+@media (min-width: 760px) {
+  .options {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.option {
+  padding: clamp(24px, 3vw, 36px);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  border-top: 4px solid var(--accent);
+}
+
+.js .option.reveal {
+  transition:
+    opacity 0.7s var(--ease) calc(var(--i, 0) * 90ms),
+    translate 0.45s var(--ease),
+    box-shadow 0.35s var(--ease);
+}
+
+.option:hover {
+  translate: 0 -5px;
+  box-shadow: inset 0 0 0 1.5px var(--accent), 0 24px 50px -24px rgb(0 0 0 / 0.9);
+}
+
+.option h3 {
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1;
+}
+
+.option p {
+  margin: 14px 0 0;
+  color: #d9d4cd;
+}
+
+.button-big {
+  margin-top: 28px;
+  padding: 16px 30px;
+  font-size: 17px;
 }

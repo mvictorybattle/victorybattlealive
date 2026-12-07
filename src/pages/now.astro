@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Section from "../components/Section.astro";
+import TokenBanner from "../components/TokenBanner.astro";
 import { now } from "../data/sections";
 ---
 
@@ -10,5 +11,7 @@ import { now } from "../data/sections";
     <p>My latest events.</p>
   </section>
 
-  {now.map((section, i) => <Section section={section} flip={i % 2 === 1} first={i === 0} />)}
+  <TokenBanner first />
+
+  {now.map((section, i) => <Section section={section} flip={i % 2 === 0} />)}
 </Base>

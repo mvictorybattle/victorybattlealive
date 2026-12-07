@@ -16,7 +16,7 @@ const trim = (p: string) => p.replace(/\/$/, "") || "/";
 const path = trim(Astro.url.pathname);
 const home = url("/");
 const logo = await responsive(picture("site", "logo")!, [120, 240, 360], 90);
-const nav = [
+const nav: { href: string; label: string; lead?: string }[] = [
   { href: home, label: "Home" },
   { href: url("/now"), label: "Now" },
   { href: url("/highlights"), label: "Highlights" },
@@ -53,8 +53,19 @@ const nav = [
       <nav aria-label="Main">
         {
           nav.map((item) => (
-            <a href={item.href} aria-current={path === trim(item.href) ? "page" : undefined}>
-              {item.label}
+            <a
+              href={item.href}
+              aria-current={path === trim(item.href) ? "page" : undefined}
+              aria-label={item.lead ? item.label : undefined}
+            >
+              {item.lead ? (
+                <>
+                  <span class="nav-lead">{item.lead}</span>
+                  {item.label.slice(item.lead.length)}
+                </>
+              ) : (
+                item.label
+              )}
             </a>
           ))
         }

@@ -26,7 +26,9 @@ export const tagline = "Together Through Arts, Cultural & Wellness Events";
 export const intro =
   "Nothing beats the satisfaction of witnessing the final moments of a well-executed event. After all of the unseen tasks that went into creating a memorable event, I consider what laid the groundwork for the audience’s wonderful experience. It began with an audience that feels included in the moment rather than just witnessing it. Their involvement in the experience provides them with something to remember. It raises awareness of one’s greater potential and how to integrate their discovery with those around them.";
 
-const tokenOfGratitude: Section = {
+/** Token of Gratitude now has its own page (src/pages/token-of-gratitude.astro), which shows these
+ * videos and the main gallery. Home and Now show a banner leading to it instead. */
+export const tokenOfGratitude: Section = {
   slug: "token-of-gratitude",
   title: "Token of Gratitude",
   eyebrow: "Current",
@@ -57,7 +59,7 @@ const hideas: Section = {
   link: { href: "https://hideas.ca", label: "Visit Hideas" },
 };
 
-export const home: Section[] = [tokenOfGratitude, { ...hideas, eyebrow: "Current" }];
+export const home: Section[] = [{ ...hideas, eyebrow: "Current" }];
 
 export const now: Section[] = [hideas];
 

@@ -1,7 +1,8 @@
 ---
-import { getImage } from "astro:assets";
-import type { Section, Video } from "../data/sections";
-import { picture, photosIn, responsive } from "../lib/images";
+import type { Section } from "../data/sections";
+import { picture, responsive } from "../lib/images";
+import Gallery from "./Gallery.astro";
+import Videos from "./Videos.astro";
 
 interface Props {
   section: Section;
@@ -12,7 +13,6 @@ interface Props {
 }
 
 const { section, flip = false, first = false } = Astro.props;
-const SHOWN = 4;
 
 // The banner is shown whole, at its own proportions, beside the title and text.
 const bannerSrc = picture(section.slug, "banner");
@@ -21,30 +21,11 @@ const banner = bannerSrc ? await responsive(bannerSrc, [480, 720, 960, 1440], 85
 const logoSrc = picture(section.slug, "logo");
 const logo = logoSrc ? await responsive(logoSrc, [160, 320], 90) : undefined;
 
-const galleries = await Promise.all(
-  (section.galleries ?? [{ folder: "gallery" }]).map(async ({ folder, label }) => {
-    const sources = photosIn(`${section.slug}/${folder}`);
-    const name = label ? `${section.title}, ${label}` : section.title;
-    const photos = await Promise.all(
-      sources.map(async (src, i) => {
-        // Only the first few get thumbnails; the rest are only seen in the lightbox.
-        const thumb = i < SHOWN ? await responsive(src, [320, 480, 640, 800], 80) : undefined;
-        const full = await getImage({
-          src,
-          width: Math.min(src.width, 2000),
-          format: "webp",
-          quality: 84,
-        });
-        return { thumb, full: full.src, alt: `${name}, photo ${i + 1} of ${sources.length}` };
-      }),
-    );
-    return { id: `${section.slug}-${folder}`, label, photos };
-  }),
-);
-
-const watch = (v: Video) => `https://youtu.be/${v.id}${v.start ? `?t=${v.start}` : ""}`;
-const thumbOf = (v: Video, big = false) =>
-  `https://i.ytimg.com/vi/${v.id}/${big ? "sddefault" : "hqdefault"}.jpg`;
+const galleries = (section.galleries ?? [{ folder: "gallery" }]).map(({ folder, label }) => ({
+  folder: `${section.slug}/${folder}`,
+  name: label ? `${section.title}, ${label}` : section.title,
+  label,
+}));
 const { feature, grid } = section.videos ?? {};
 ---
 
@@ -106,83 +87,9 @@ const { feature, grid } = section.videos ?? {};
     </div>
   </div>
 
-  {
-    galleries.map((g) => (
-      <div class="gallery-block">
-        {g.label && <h3 class="gallery-label">{g.label}</h3>}
-        {g.photos.length > 0 ? (
-          <>
-            <ul class="grid" id={g.id} data-gallery>
-              {g.photos.map((p, i) =>
-                p.thumb ? (
-                  <li class="reveal" style={`--i: ${i}`}>
-                    <a href={p.full} data-full={p.full} data-alt={p.alt} aria-label={`Open ${p.alt}`}>
-                      <img
-                        src={p.thumb.src}
-                        srcset={p.thumb.srcSet.attribute}
-                        sizes="(min-width: 1200px) 290px, (min-width: 640px) 25vw, 50vw"
-                        alt={p.alt}
-                        loading="lazy"
-                        decoding="async"
-                        width={p.thumb.attributes.width}
-                        height={p.thumb.attributes.height}
-                      />
-                    </a>
-                  </li>
-                ) : (
-                  <li hidden>
-                    <a href={p.full} data-full={p.full} data-alt={p.alt} tabindex="-1">
-                      {p.alt}
-                    </a>
-                  </li>
-                ),
-              )}
-            </ul>
-            {g.photos.length > SHOWN && (
-              <button class="more" type="button" data-more={g.id} data-start={SHOWN}>
-                See more photos <span>+{g.photos.length - SHOWN}</span>
-              </button>
-            )}
-          </>
-        ) : (
-          <p class="empty">Photos coming soon.</p>
-        )}
-      </div>
-    ))
-  }
+  {galleries.map((g) => <Gallery {...g} />)}
 
-  {
-    (feature || grid) && (
-      <div class="videos">
-        {feature && (
-          <figure class="video-feature reveal">
-            <a class="video" href={watch(feature)} data-video={feature.id} data-start={feature.start}>
-              <img src={thumbOf(feature, true)} alt="" loading="lazy" decoding="async" width="640" height="480" />
-              <span class="play" aria-hidden="true" />
-              <span class="sr-only">Play video: {feature.title}</span>
-            </a>
-            <figcaption>{feature.title}</figcaption>
-          </figure>
-        )}
-        {grid && (
-          <ul class="video-grid">
-            {grid.map((v, i) => (
-              <li class="reveal" style={`--i: ${i}`}>
-                <figure>
-                  <a class="video" href={watch(v)} data-video={v.id} data-start={v.start}>
-                    <img src={thumbOf(v)} alt="" loading="lazy" decoding="async" width="480" height="360" />
-                    <span class="play" aria-hidden="true" />
-                    <span class="sr-only">Play video: {v.title}</span>
-                  </a>
-                  <figcaption>{v.title}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    )
-  }
+  <Videos feature={feature} grid={grid} />
 
   {
     section.quote && (

@@ -1,0 +1,40 @@
+---
+// The banner on Home and Now that leads to the Token of Gratitude page. The whole banner is the link.
+import { banner } from "../data/token-of-gratitude";
+import { picture, responsive } from "../lib/images";
+import { url } from "../lib/url";
+
+interface Props {
+  /** Small label above the title, e.g. "Current". */
+  eyebrow?: string;
+  /** Near the top of the page: load the photo straight away. */
+  first?: boolean;
+}
+
+const { eyebrow, first = false } = Astro.props;
+const image = await responsive(picture("token-of-gratitude", "banner")!, [480, 720, 960, 1280], 85);
+---
+
+<section class="feature-section" aria-labelledby="tog-banner-title">
+  <a class="tog-banner reveal" href={url("/token-of-gratitude")}>
+    <span class="tog-banner-media">
+      <img
+        src={image.src}
+        srcset={image.srcSet.attribute}
+        sizes="(min-width: 1200px) 620px, (min-width: 900px) 52vw, 100vw"
+        alt=""
+        width={image.attributes.width}
+        height={image.attributes.height}
+        loading={first ? "eager" : "lazy"}
+        fetchpriority={first ? "high" : undefined}
+        decoding="async"
+      />
+    </span>
+    <span class="tog-banner-copy">
+      {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+      <h2 id="tog-banner-title">{banner.title}</h2>
+      <span class="tog-banner-line">{banner.line}</span>
+      <span class="button">{banner.button} →</span>
+    </span>
+  </a>
+</section>

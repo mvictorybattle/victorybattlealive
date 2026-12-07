@@ -1,0 +1,47 @@
+---
+// YouTube videos: a thumbnail until clicked (the player loads only then), so pages stay fast.
+import type { Video } from "../data/sections";
+
+interface Props {
+  feature?: Video;
+  grid?: Video[];
+}
+
+const { feature, grid } = Astro.props;
+const watch = (v: Video) => `https://youtu.be/${v.id}${v.start ? `?t=${v.start}` : ""}`;
+const thumbOf = (v: Video, big = false) =>
+  `https://i.ytimg.com/vi/${v.id}/${big ? "sddefault" : "hqdefault"}.jpg`;
+---
+
+{
+  (feature || grid) && (
+    <div class="videos">
+      {feature && (
+        <figure class="video-feature reveal">
+          <a class="video" href={watch(feature)} data-video={feature.id} data-start={feature.start}>
+            <img src={thumbOf(feature, true)} alt="" loading="lazy" decoding="async" width="640" height="480" />
+            <span class="play" aria-hidden="true" />
+            <span class="sr-only">Play video: {feature.title}</span>
+          </a>
+          <figcaption>{feature.title}</figcaption>
+        </figure>
+      )}
+      {grid && (
+        <ul class="video-grid">
+          {grid.map((v, i) => (
+            <li class="reveal" style={`--i: ${i}`}>
+              <figure>
+                <a class="video" href={watch(v)} data-video={v.id} data-start={v.start}>
+                  <img src={thumbOf(v)} alt="" loading="lazy" decoding="async" width="480" height="360" />
+                  <span class="play" aria-hidden="true" />
+                  <span class="sr-only">Play video: {v.title}</span>
+                </a>
+                <figcaption>{v.title}</figcaption>
+              </figure>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}

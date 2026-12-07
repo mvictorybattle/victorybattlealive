@@ -1,0 +1,99 @@
+---
+import Base from "../layouts/Base.astro";
+import Gallery from "../components/Gallery.astro";
+import Videos from "../components/Videos.astro";
+import { tokenOfGratitude } from "../data/sections";
+import { banner, contact, evening, opening, token, wineCountry, winery } from "../data/token-of-gratitude";
+import { picture, responsive } from "../lib/images";
+
+const cover = await responsive(picture("token-of-gratitude", "banner")!, [480, 720, 960, 1280], 85);
+const { feature, grid } = tokenOfGratitude.videos ?? {};
+const two = (n: number) => String(n).padStart(2, "0");
+---
+
+<Base title="Token of Gratitude" description={banner.line}>
+  <!-- 1. Hero and opening -->
+  <section class="tog-hero">
+    <div class="tog-hero-copy reveal">
+      <h1>{opening.title}</h1>
+      <p class="tog-lede">{banner.line}</p>
+    </div>
+    <div class="tog-hero-media reveal">
+      <img
+        src={cover.src}
+        srcset={cover.srcSet.attribute}
+        sizes="(min-width: 1200px) 620px, (min-width: 900px) 50vw, 100vw"
+        alt="A handmade Token of Gratitude"
+        width={cover.attributes.width}
+        height={cover.attributes.height}
+        fetchpriority="high"
+      />
+    </div>
+  </section>
+
+  <section class="tog-section" aria-label="About Token of Gratitude">
+    <div class="tog-prose reveal">
+      {opening.text.map((t) => <p>{t}</p>)}
+    </div>
+    {tokenOfGratitude.text && <p class="tog-pull reveal">{tokenOfGratitude.text[0]}</p>}
+    <Videos feature={feature} grid={grid} />
+    <Gallery folder="token-of-gratitude/gallery" name="Token of Gratitude" ratio="1" />
+  </section>
+
+  <!-- 2. How the evening unfolds -->
+  <section class="tog-section" id="the-evening" aria-labelledby="the-evening-title">
+    <h2 class="tog-title reveal" id="the-evening-title">{evening.title}</h2>
+    <ol class="steps">
+      {
+        evening.steps.map((step, i) => (
+          <li class="step reveal">
+            <span class="step-number" aria-hidden="true">{two(i + 1)}</span>
+            <div>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="tog-note reveal">{evening.note}</p>
+    <Gallery folder="token-of-gratitude/cacao" name="Token of Gratitude, cacao" label="Cacao" ratio="1" />
+  </section>
+
+  <!-- 3. The token -->
+  <section class="tog-section" id="the-token" aria-labelledby="the-token-title">
+    <h2 class="tog-title reveal" id="the-token-title">{token.title}</h2>
+    <div class="tog-prose reveal">
+      {token.text.map((t) => <p>{t}</p>)}
+    </div>
+    <Gallery folder="token-of-gratitude/kit" name="Token of Gratitude, the kit" label="The kit" ratio="1" />
+  </section>
+
+  <!-- 4. Wine country -->
+  <section class="tog-section" id="wine-country" aria-labelledby="wine-country-title">
+    <div class="wine-panel reveal">
+      <h2 class="tog-title" id="wine-country-title">{wineCountry.title}</h2>
+      <div class="tog-prose">
+        {wineCountry.text.map((t) => <p>{t}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Bring it to your winery -->
+  <section class="tog-section" id="your-winery" aria-labelledby="your-winery-title">
+    <h2 class="tog-title reveal" id="your-winery-title">{winery.title}</h2>
+    <p class="tog-intro reveal">{winery.intro}</p>
+    <div class="options">
+      {
+        winery.options.map((option, i) => (
+          <article class="option reveal" style={`--i: ${i}`}>
+            <h3>{option.title}</h3>
+            <p>{option.text}</p>
+          </article>
+        ))
+      }
+    </div>
+    <p class="tog-note reveal">{winery.note}</p>
+    <a class="button button-big reveal" href={contact.href}>{contact.label} →</a>
+  </section>
+</Base>
