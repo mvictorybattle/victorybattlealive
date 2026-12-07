@@ -6,6 +6,7 @@
 //   banner.webp          the full-width hero banner
 //   logo.webp            (some sections) the logo shown on the right of the banner
 //   <gallery>/NN-name.webp   the photos of each gallery
+// and images/home/portrait.webp, the square photo beside the Home page intro.
 // Copies are turned the right way up, shrunk to at most 2400px and saved as WebP.
 // The site build then makes the small sizes each screen needs from these copies.
 
@@ -111,7 +112,7 @@ for (const [section, plan] of Object.entries(sections)) {
   await rm(dest, { recursive: true, force: true });
   await mkdir(dest, { recursive: true });
 
-  await convert(plan.banner, path.join(dest, "banner.webp"), { quality: 80 });
+  await convert(plan.banner, path.join(dest, "banner.webp"), { quality: 90 });
   if (plan.logo) await convert(plan.logo, path.join(dest, "logo.webp"), { lossless: true });
 
   const counts = [];
@@ -133,6 +134,24 @@ for (const [section, plan] of Object.entries(sections)) {
     counts.push(`${name} ${i}`);
   }
   console.log(`${section}: banner${plan.logo ? " + logo" : ""}, ${counts.join(", ")}`);
+}
+
+// The square portrait next to the Home page intro: cropped around Victory.
+{
+  const file = "selfie/SuitsMe2.jpg";
+  const dest = path.join(out, "home");
+  await rm(dest, { recursive: true, force: true });
+  await mkdir(dest, { recursive: true });
+  try {
+    await sharp(path.join(source, file))
+      .rotate()
+      .extract({ left: 230, top: 0, width: 630, height: 630 })
+      .webp({ quality: 88 })
+      .toFile(path.join(dest, "portrait.webp"));
+    console.log("home: square portrait from " + file);
+  } catch (err) {
+    missing.push(`${file} (${err.message})`);
+  }
 }
 
 const mb = (b) => (b / 1024 / 1024).toFixed(1);

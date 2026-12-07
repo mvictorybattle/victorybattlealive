@@ -5,10 +5,10 @@ import { now } from "../data/sections";
 ---
 
 <Base title="Now" description="Victory Battle Alive's latest events with Hideas in British Columbia.">
-  <section class="page-intro">
+  <section class="page-intro reveal">
     <h1>Now</h1>
     <p>My latest events.</p>
   </section>
 
-  {now.map((section) => <Section section={section} first />)}
+  {now.map((section, i) => <Section section={section} flip={i % 2 === 1} first={i === 0} />)}
 </Base>

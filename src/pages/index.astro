@@ -3,19 +3,34 @@ import Base from "../layouts/Base.astro";
 import Section from "../components/Section.astro";
 import { home, tagline, intro } from "../data/sections";
 import { url } from "../lib/url";
+import { picture, responsive } from "../lib/images";
+
+const portrait = await responsive(picture("home", "portrait")!, [320, 480, 630], 86);
 ---
 
 <Base description={tagline}>
   <section class="hero">
-    <h1>Victory Battle Alive</h1>
-    <p class="tagline">{tagline}</p>
-    <p>{intro}</p>
+    <div class="hero-copy reveal">
+      <h1>{tagline}</h1>
+      <p class="hero-intro">{intro}</p>
+    </div>
+    <div class="hero-portrait reveal">
+      <img
+        src={portrait.src}
+        srcset={portrait.srcSet.attribute}
+        sizes="(min-width: 900px) 420px, 80vw"
+        alt="Victory Battle"
+        width={portrait.attributes.width}
+        height={portrait.attributes.height}
+        fetchpriority="high"
+      />
+    </div>
   </section>
 
-  {home.map((section, i) => <Section section={section} first={i === 0} />)}
+  {home.map((section, i) => <Section section={section} flip={i % 2 === 1} />)}
 
   <div class="next-links">
-    <a href={url("/now")}>Now<span>Hideas, my latest events</span></a>
-    <a href={url("/highlights")}>Highlights<span>Past events, programmes and broadcasts</span></a>
+    <a class="reveal" href={url("/now")}>Now<span>Hideas, my latest events</span></a>
+    <a class="reveal" href={url("/highlights")}>Highlights<span>Past events, programmes and broadcasts</span></a>
   </div>
 </Base>

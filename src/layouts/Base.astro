@@ -1,4 +1,5 @@
 ---
+import "@fontsource/anton/latin-400.css";
 import "../styles/global.css";
 import { url } from "../lib/url";
 
@@ -30,6 +31,8 @@ const nav = [
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#0b0b0c" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -63,6 +66,20 @@ const nav = [
     </dialog>
 
     <script>
+      // Sections and photos fade up as they scroll into view.
+      const reveal = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("in");
+            reveal.unobserve(entry.target);
+          }
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.08 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => reveal.observe(el));
+
+      // Lightbox: every photo of a gallery, including the ones not shown on the page.
       const dialog = document.querySelector<HTMLDialogElement>(".lightbox")!;
       const img = dialog.querySelector("img")!;
       const caption = dialog.querySelector<HTMLElement>(".lb-caption")!;
@@ -72,38 +89,55 @@ const nav = [
       function show(i: number) {
         index = (i + links.length) % links.length;
         const link = links[index];
-        const alt = link.querySelector("img")?.alt ?? "";
         img.src = link.dataset.full!;
-        img.alt = alt;
-        caption.textContent = alt;
+        img.alt = link.dataset.alt ?? "";
+        caption.textContent = `${index + 1} / ${links.length}`;
         // Warm the next photo so arrowing through feels instant.
         const next = links[(index + 1) % links.length];
         if (next) new Image().src = next.dataset.full!;
       }
 
-      // Videos show a thumbnail until clicked, then swap in the YouTube player.
-      document.addEventListener("click", (e) => {
-        const video = (e.target as Element).closest<HTMLAnchorElement>("a[data-video]");
-        if (!video || video.querySelector("iframe")) return;
-        e.preventDefault();
-        const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1" });
-        if (video.dataset.start) params.set("start", video.dataset.start);
-        const frame = document.createElement("iframe");
-        frame.src = `https://www.youtube-nocookie.com/embed/${video.dataset.video}?${params}`;
-        frame.title = video.querySelector(".sr-only")?.textContent?.replace("Play video: ", "") ?? "Video";
-        frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-        frame.allowFullscreen = true;
-        video.append(frame);
-        video.querySelector(".play")?.remove();
-      });
+      function open(gallery: Element, i: number) {
+        links = [...gallery.querySelectorAll<HTMLAnchorElement>("a[data-full]")];
+        if (!links.length) return;
+        show(i);
+        dialog.showModal();
+      }
 
       document.addEventListener("click", (e) => {
-        const link = (e.target as Element).closest<HTMLAnchorElement>("[data-gallery] a");
-        if (!link) return;
-        e.preventDefault();
-        links = [...link.closest("[data-gallery]")!.querySelectorAll<HTMLAnchorElement>("a")];
-        show(Number(link.dataset.index));
-        dialog.showModal();
+        const target = e.target as Element;
+
+        // Videos show a thumbnail until clicked, then swap in the YouTube player.
+        const video = target.closest<HTMLAnchorElement>("a[data-video]");
+        if (video) {
+          if (video.querySelector("iframe")) return;
+          e.preventDefault();
+          const params = new URLSearchParams({ autoplay: "1", rel: "0", playsinline: "1" });
+          if (video.dataset.start) params.set("start", video.dataset.start);
+          const frame = document.createElement("iframe");
+          frame.src = `https://www.youtube-nocookie.com/embed/${video.dataset.video}?${params}`;
+          frame.title = video.querySelector(".sr-only")?.textContent?.replace("Play video: ", "") ?? "Video";
+          frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          frame.allowFullscreen = true;
+          video.append(frame);
+          video.querySelector(".play")?.remove();
+          return;
+        }
+
+        const more = target.closest<HTMLButtonElement>("button[data-more]");
+        if (more) {
+          const gallery = document.getElementById(more.dataset.more!);
+          if (gallery) open(gallery, Number(more.dataset.start ?? 0));
+          return;
+        }
+
+        const link = target.closest<HTMLAnchorElement>("[data-gallery] a[data-full]");
+        if (link) {
+          e.preventDefault();
+          const gallery = link.closest("[data-gallery]")!;
+          const all = [...gallery.querySelectorAll("a[data-full]")];
+          open(gallery, all.indexOf(link));
+        }
       });
 
       dialog.querySelector(".lb-close")!.addEventListener("click", () => dialog.close());

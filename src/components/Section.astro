@@ -1,80 +1,46 @@
 ---
-import type { ImageMetadata } from "astro";
 import { getImage } from "astro:assets";
 import type { Section, Video } from "../data/sections";
+import { picture, photosIn, responsive } from "../lib/images";
 
 interface Props {
   section: Section;
-  /** The first section on a page: load its banner straight away. */
+  /** Put the feature image on the right instead of the left (alternate down the page). */
+  flip?: boolean;
+  /** The first section on a page: load its image straight away. */
   first?: boolean;
 }
 
-const { section, first = false } = Astro.props;
+const { section, flip = false, first = false } = Astro.props;
+const SHOWN = 4;
 
-// Everything under images/<slug>/: banner.webp, logo.webp and one subfolder per gallery.
-const all = import.meta.glob<ImageMetadata>(
-  "/images/**/*.{jpg,jpeg,png,webp,avif,gif,tif,tiff,JPG,JPEG,PNG,WEBP,AVIF,GIF,TIF,TIFF}",
-  { eager: true, import: "default" },
-);
-const base = `/images/${section.slug}/`;
-const find = (name: string) => {
-  const key = Object.keys(all).find((p) => p.startsWith(base + name + "."));
-  return key ? all[key] : undefined;
-};
-const byName = (a: string, b: string) =>
-  a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
+// The banner is shown whole, at its own proportions, beside the title and text.
+const bannerSrc = picture(section.slug, "banner");
+const banner = bannerSrc ? await responsive(bannerSrc, [480, 720, 960, 1440], 85) : undefined;
 
-/** Widths to offer the browser, never larger than the image itself. */
-const sizesUpTo = (max: number, wanted: number[]) => [...wanted.filter((w) => w < max), max];
+const logoSrc = picture(section.slug, "logo");
+const logo = logoSrc ? await responsive(logoSrc, [160, 320], 90) : undefined;
 
-const bannerSrc = find("banner");
-const banner = bannerSrc
-  ? await getImage({
-      src: bannerSrc,
-      width: Math.min(bannerSrc.width, 2400),
-      widths: sizesUpTo(Math.min(bannerSrc.width, 2400), [640, 960, 1280, 1920]),
-      format: "webp",
-      quality: 76,
-    })
-  : undefined;
-
-const logoSrc = find("logo");
-const logo = logoSrc
-  ? await getImage({ src: logoSrc, width: Math.min(logoSrc.width, 520), format: "webp", quality: 90 })
-  : undefined;
-
-const galleryList = section.galleries ?? [{ folder: "gallery" }];
 const galleries = await Promise.all(
-  galleryList.map(async ({ folder, label }) => {
-    const prefix = `${base}${folder}/`;
-    const files = Object.keys(all)
-      .filter((p) => p.startsWith(prefix))
-      .sort(byName);
+  (section.galleries ?? [{ folder: "gallery" }]).map(async ({ folder, label }) => {
+    const sources = photosIn(`${section.slug}/${folder}`);
     const name = label ? `${section.title}, ${label}` : section.title;
     const photos = await Promise.all(
-      files.map(async (path, i) => {
-        const src = all[path];
-        const thumbWidth = Math.min(src.width, 960);
-        const thumb = await getImage({
-          src,
-          width: thumbWidth,
-          widths: sizesUpTo(thumbWidth, [320, 480, 640]),
-          format: "webp",
-          quality: 70,
-        });
+      sources.map(async (src, i) => {
+        // Only the first few get thumbnails; the rest are only seen in the lightbox.
+        const thumb = i < SHOWN ? await responsive(src, [320, 480, 640, 800], 80) : undefined;
         const full = await getImage({
           src,
           width: Math.min(src.width, 2000),
           format: "webp",
-          quality: 80,
+          quality: 84,
         });
-        return { thumb, full: full.src, alt: `${name}, photo ${i + 1} of ${files.length}` };
+        return { thumb, full: full.src, alt: `${name}, photo ${i + 1} of ${sources.length}` };
       }),
     );
-    return { folder, label, photos };
+    return { id: `${section.slug}-${folder}`, label, photos };
   }),
 );
-const total = galleries.reduce((n, g) => n + g.photos.length, 0);
 
 const watch = (v: Video) => `https://youtu.be/${v.id}${v.start ? `?t=${v.start}` : ""}`;
 const thumbOf = (v: Video, big = false) =>
@@ -83,132 +49,149 @@ const { feature, grid } = section.videos ?? {};
 ---
 
 <section class="feature-section" id={section.slug} aria-labelledby={`${section.slug}-title`}>
-  {
-    banner && (
-      <div class="banner">
-        <img
-          class="banner-img"
-          src={banner.src}
-          srcset={banner.srcSet.attribute}
-          sizes="100vw"
-          alt=""
-          width={banner.attributes.width}
-          height={banner.attributes.height}
-          loading={first ? "eager" : "lazy"}
-          fetchpriority={first ? "high" : undefined}
-          decoding="async"
-        />
-        {logo && (
-          <div class="banner-logo">
-            <img
-              src={logo.src}
-              alt={`${section.title} logo`}
-              width={logo.attributes.width}
-              height={logo.attributes.height}
-              loading={first ? "eager" : "lazy"}
-            />
+  <div class:list={["feature", { flip, "no-media": !banner }]}>
+    {
+      banner && (
+        <div class="feature-media reveal">
+          <img
+            src={banner.src}
+            srcset={banner.srcSet.attribute}
+            sizes="(min-width: 1200px) 600px, (min-width: 900px) 50vw, 100vw"
+            alt={`${section.title}`}
+            width={banner.attributes.width}
+            height={banner.attributes.height}
+            loading={first ? "eager" : "lazy"}
+            fetchpriority={first ? "high" : undefined}
+            decoding="async"
+          />
+        </div>
+      )
+    }
+    <div class="feature-copy reveal">
+      {
+        (logo || section.eyebrow) && (
+          <div class="title-meta">
+            {logo && (
+              <span class="title-logo">
+                <img
+                  src={logo.src}
+                  srcset={logo.srcSet.attribute}
+                  sizes="160px"
+                  alt={`${section.title} logo`}
+                  width={logo.attributes.width}
+                  height={logo.attributes.height}
+                  loading={first ? "eager" : "lazy"}
+                />
+              </span>
+            )}
+            {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
           </div>
+        )
+      }
+      <h2 id={`${section.slug}-title`}>{section.title}</h2>
+      {
+        section.text && (
+          <div class="story">
+            {section.text.map((t) => <p>{t}</p>)}
+          </div>
+        )
+      }
+      {
+        section.link && (
+          <a class="button" href={section.link.href}>
+            {section.link.label} →
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  {
+    galleries.map((g) => (
+      <div class="gallery-block">
+        {g.label && <h3 class="gallery-label">{g.label}</h3>}
+        {g.photos.length > 0 ? (
+          <>
+            <ul class="grid" id={g.id} data-gallery>
+              {g.photos.map((p, i) =>
+                p.thumb ? (
+                  <li class="reveal" style={`--i: ${i}`}>
+                    <a href={p.full} data-full={p.full} data-alt={p.alt} aria-label={`Open ${p.alt}`}>
+                      <img
+                        src={p.thumb.src}
+                        srcset={p.thumb.srcSet.attribute}
+                        sizes="(min-width: 1200px) 290px, (min-width: 640px) 25vw, 50vw"
+                        alt={p.alt}
+                        loading="lazy"
+                        decoding="async"
+                        width={p.thumb.attributes.width}
+                        height={p.thumb.attributes.height}
+                      />
+                    </a>
+                  </li>
+                ) : (
+                  <li hidden>
+                    <a href={p.full} data-full={p.full} data-alt={p.alt} tabindex="-1">
+                      {p.alt}
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+            {g.photos.length > SHOWN && (
+              <button class="more" type="button" data-more={g.id} data-start={SHOWN}>
+                See more photos <span>+{g.photos.length - SHOWN}</span>
+              </button>
+            )}
+          </>
+        ) : (
+          <p class="empty">Photos coming soon.</p>
+        )}
+      </div>
+    ))
+  }
+
+  {
+    (feature || grid) && (
+      <div class="videos">
+        {feature && (
+          <figure class="video-feature reveal">
+            <a class="video" href={watch(feature)} data-video={feature.id} data-start={feature.start}>
+              <img src={thumbOf(feature, true)} alt="" loading="lazy" decoding="async" width="640" height="480" />
+              <span class="play" aria-hidden="true" />
+              <span class="sr-only">Play video: {feature.title}</span>
+            </a>
+            <figcaption>{feature.title}</figcaption>
+          </figure>
+        )}
+        {grid && (
+          <ul class="video-grid">
+            {grid.map((v, i) => (
+              <li class="reveal" style={`--i: ${i}`}>
+                <figure>
+                  <a class="video" href={watch(v)} data-video={v.id} data-start={v.start}>
+                    <img src={thumbOf(v)} alt="" loading="lazy" decoding="async" width="480" height="360" />
+                    <span class="play" aria-hidden="true" />
+                    <span class="sr-only">Play video: {v.title}</span>
+                  </a>
+                  <figcaption>{v.title}</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     )
   }
 
-  <div class="section-body">
-    <header class="gallery-head">
-      <div>
-        {section.eyebrow && <p class="eyebrow">{section.eyebrow}</p>}
-        <h2 id={`${section.slug}-title`}>{section.title}</h2>
-      </div>
-      {total > 0 && <span class="count">{total} photos</span>}
-    </header>
-
-    {
-      section.text && (
-        <div class="story">
-          {section.text.map((t) => <p>{t}</p>)}
-          {section.link && (
-            <p>
-              <a class="button" href={section.link.href}>
-                {section.link.label} →
-              </a>
-            </p>
-          )}
-        </div>
-      )
-    }
-
-    {
-      galleries.map((g) => (
-        <div class="gallery-block">
-          {g.label && <h3 class="gallery-label">{g.label}</h3>}
-          {g.photos.length > 0 ? (
-            <ul class="grid" data-gallery={`${section.slug}-${g.folder}`}>
-              {g.photos.map((p, i) => (
-                <li>
-                  <a href={p.full} data-full={p.full} data-index={i} aria-label={`Open ${p.alt}`}>
-                    <img
-                      src={p.thumb.src}
-                      srcset={p.thumb.srcSet.attribute}
-                      sizes="(min-width: 1100px) 280px, (min-width: 640px) 33vw, 50vw"
-                      alt={p.alt}
-                      loading="lazy"
-                      decoding="async"
-                      width={p.thumb.attributes.width}
-                      height={p.thumb.attributes.height}
-                    />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="empty">Photos coming soon.</p>
-          )}
-        </div>
-      ))
-    }
-
-    {
-      (feature || grid) && (
-        <div class="videos">
-          {feature && (
-            <figure class="video-feature">
-              <a class="video" href={watch(feature)} data-video={feature.id} data-start={feature.start}>
-                <img src={thumbOf(feature, true)} alt="" loading="lazy" decoding="async" width="640" height="480" />
-                <span class="play" aria-hidden="true" />
-                <span class="sr-only">Play video: {feature.title}</span>
-              </a>
-              <figcaption>{feature.title}</figcaption>
-            </figure>
-          )}
-          {grid && (
-            <ul class="video-grid">
-              {grid.map((v) => (
-                <li>
-                  <figure>
-                    <a class="video" href={watch(v)} data-video={v.id} data-start={v.start}>
-                      <img src={thumbOf(v)} alt="" loading="lazy" decoding="async" width="480" height="360" />
-                      <span class="play" aria-hidden="true" />
-                      <span class="sr-only">Play video: {v.title}</span>
-                    </a>
-                    <figcaption>{v.title}</figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-      )
-    }
-
-    {
-      section.quote && (
-        <figure class="quote">
-          <blockquote>
-            {section.quote.text.map((t) => <p>{t}</p>)}
-          </blockquote>
-          <figcaption>{section.quote.by}</figcaption>
-        </figure>
-      )
-    }
-  </div>
+  {
+    section.quote && (
+      <figure class="quote reveal">
+        <blockquote>
+          {section.quote.text.map((t) => <p>{t}</p>)}
+        </blockquote>
+        <figcaption>{section.quote.by}</figcaption>
+      </figure>
+    )
+  }
 </section>

@@ -2,19 +2,60 @@
 import Base from "../layouts/Base.astro";
 import Section from "../components/Section.astro";
 import { highlights, shortNames } from "../data/sections";
+import { picture, responsive } from "../lib/images";
+import { url } from "../lib/url";
+
+// Bento cards: the first and the last of each eight are the big ones.
+const big = (i: number) => i % 8 === 0 || i % 8 === 7;
+const cards = await Promise.all(
+  highlights.map(async (s, i) => {
+    const src = picture(s.slug, "banner");
+    const image = src
+      ? await responsive(src, big(i) ? [480, 720, 960, 1280] : [320, 480, 640, 800], 82)
+      : undefined;
+    return { section: s, image, big: big(i) };
+  }),
+);
 ---
 
 <Base
   title="Highlights"
   description="Past events, team building, youth programmes, charity events and broadcasts by Victory Battle."
 >
-  <section class="page-intro">
+  <section class="page-intro reveal">
+    <p class="eyebrow">Past events</p>
     <h1>Highlights</h1>
     <p>Past events, programmes and broadcasts.</p>
-    <ul class="jump" aria-label="Jump to a section">
-      {highlights.map((s) => <li><a href={`#${s.slug}`}>{shortNames[s.slug] ?? s.title}</a></li>)}
-    </ul>
   </section>
 
-  {highlights.map((section, i) => <Section section={section} first={i === 0} />)}
+  <nav class="bento" aria-label="Past events">
+    {
+      cards.map(({ section, image, big }, i) => (
+        <a class:list={["bento-card", "reveal", { big }]} href={`#${section.slug}`} style={`--i: ${i % 4}`}>
+          {image && (
+            <img
+              src={image.src}
+              srcset={image.srcSet.attribute}
+              sizes={big ? "(min-width: 900px) 600px, 100vw" : "(min-width: 900px) 300px, (min-width: 560px) 50vw, 100vw"}
+              alt=""
+              width={image.attributes.width}
+              height={image.attributes.height}
+              loading={i < 5 ? "eager" : "lazy"}
+              decoding="async"
+            />
+          )}
+          <span class="bento-text">
+            {section.eyebrow && <span class="bento-eyebrow">{section.eyebrow.split(" · ")[0]}</span>}
+            <span class="bento-title">{shortNames[section.slug] ?? section.title}</span>
+          </span>
+        </a>
+      ))
+    }
+    <a class="bento-card bento-cta reveal" href={url("/now")}>
+      <span class="bento-eyebrow">Now</span>
+      <span class="bento-title">See my latest events with Hideas →</span>
+    </a>
+  </nav>
+
+  {highlights.map((section, i) => <Section section={section} flip={i % 2 === 1} />)}
 </Base>

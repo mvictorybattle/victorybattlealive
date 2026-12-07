@@ -33,11 +33,8 @@ const tokenOfGratitude: Section = {
   text: [
     "Take a moment to reflect with a hot cup of cacao in the palms of your hands. Feel its warmth as you breathe in deep. Be still. And as you breathe out, give yourself the freedom to release your grievances and make room for gratitude. Do it now. Do what brings you joy.",
   ],
-  galleries: [
-    { folder: "gallery", label: "Gallery" },
-    { folder: "kit", label: "The kit" },
-    { folder: "cacao", label: "Cacao" },
-  ],
+  // The kit/ and cacao/ photos stay in images/token-of-gratitude/ for the Now page's ceremony section later.
+  galleries: [{ folder: "gallery" }],
   videos: {
     feature: { id: "B5DajzwXDl0", title: "Opening Token of Gratitude" },
     grid: [
