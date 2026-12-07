@@ -41,6 +41,8 @@ const sections = {
   artery: {
     banner: "artery/arteryBanner.jpg",
     logo: "artery/arteryLogo.png",
+    // Black lettering on a transparent background: turned white so it shows on the dark site.
+    lightLogo: true,
     galleries: { gallery: { files: range("artery/artery#.jpg", 2, 7) } },
   },
   boobyball: {
@@ -91,10 +93,12 @@ let totalIn = 0;
 let totalOut = 0;
 const missing = [];
 
-async function convert(file, target, { quality = 82, lossless = false } = {}) {
+async function convert(file, target, { quality = 82, lossless = false, light = false } = {}) {
   const from = path.join(source, file);
   try {
-    await sharp(from, { failOn: "none" })
+    let image = sharp(from, { failOn: "none" });
+    if (light) image = image.negate({ alpha: false });
+    await image
       .rotate()
       .resize({ width: MAX, height: MAX, fit: "inside", withoutEnlargement: true })
       .webp(lossless ? { lossless: true } : { quality })
@@ -114,7 +118,8 @@ for (const [section, plan] of Object.entries(sections)) {
   await mkdir(dest, { recursive: true });
 
   await convert(plan.banner, path.join(dest, "banner.webp"), { quality: 90 });
-  if (plan.logo) await convert(plan.logo, path.join(dest, "logo.webp"), { lossless: true });
+  // Logos stay transparent (lossless WebP with alpha), never JPG.
+  if (plan.logo) await convert(plan.logo, path.join(dest, "logo.webp"), { lossless: true, light: plan.lightLogo });
 
   const counts = [];
   for (const [name, gallery] of Object.entries(plan.galleries)) {

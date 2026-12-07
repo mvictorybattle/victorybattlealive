@@ -99,12 +99,12 @@ export const highlights: Section[] = [
   },
   {
     slug: "boobyball",
-    title: "Live Charity Broadcasting: Boobie Ball at Rebel Nightclub",
+    title: "Live Charity Broadcasting: Booby Ball at Rebel Nightclub",
     eyebrow: "Charity events · Support in the fight against breast cancer",
     text: [
-      "The first ever broadcast of the 2018 Boobie Ball To Fight Breast Cancer went live without a hitch after a tumultuous afternoon of troubleshooting IP networks and problem solving audio / video channels. I co-hosted the entire hour-long broadcast with nearly a dozen guest speakers. As each guest speaker discussed their personal journeys, I managed the graphics and media files associated with each segment. Working under pressure seems to bring out the best in me.",
+      "The first ever broadcast of the 2018 Booby Ball To Fight Breast Cancer went live without a hitch after a tumultuous afternoon of troubleshooting IP networks and problem solving audio / video channels. I co-hosted the entire hour-long broadcast with nearly a dozen guest speakers. As each guest speaker discussed their personal journeys, I managed the graphics and media files associated with each segment. Working under pressure seems to bring out the best in me.",
     ],
-    videos: { feature: { id: "4WlAimkoJCQ", title: "Boobie Ball live broadcast", start: 68 } },
+    videos: { feature: { id: "4WlAimkoJCQ", title: "Booby Ball live broadcast", start: 68 } },
   },
   {
     slug: "dance-on-cancer",
@@ -148,8 +148,8 @@ export const shortNames: Record<string, string> = {
   artery: "Artery",
   "field-trip": "Field Trip",
   "camp-pursuit": "Camp Pursuit",
-  boobyball: "Boobie Ball",
-  "dance-on-cancer": "Dance On Cancer",
+  boobyball: "Booby Ball",
+  "dance-on-cancer": "Dance On Cancer’s Grave",
   "union-summer": "Union Station",
   "soho-house": "Soho House",
   "live-stream": "Live Streaming",
