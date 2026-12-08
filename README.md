@@ -21,4 +21,4 @@ npm run dev
 
 ## Publishing
 
-Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). It is served at https://mvictorybattle.github.io/victorybattlealive/ until victorybattlealive.com points here; then set `GITHUB_PAGES_BASE` to `""` and `SITE_URL` to `https://victorybattlealive.com` in the workflow.
+Every push to `main` builds the site and publishes it to GitHub Pages (`.github/workflows/deploy.yml`) at https://victorybattlealive.com. The domain's DNS is at Hover: four A records for `@` (185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153) and a CNAME for `www` to `mvictorybattle.github.io`. Leave the MX records alone; they carry the domain's email.

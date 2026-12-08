@@ -26,8 +26,8 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          GITHUB_PAGES_BASE: /victorybattlealive
-          SITE_URL: https://mvictorybattle.github.io
+          GITHUB_PAGES_BASE: ""
+          SITE_URL: https://victorybattlealive.com
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
